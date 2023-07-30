@@ -1,7 +1,9 @@
 mod header;
+mod next_payload;
 mod security_association;
 
-pub use self::header::{Header, ExchangeType, Flags};
+pub use self::header::{ExchangeType, Flags, Header};
+pub use self::next_payload::NextPayload;
 pub use self::security_association::SecurityAssociation;
 
 pub struct KeyExchange {}

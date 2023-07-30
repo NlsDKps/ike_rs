@@ -7,8 +7,8 @@
 //!   some certificates or cryptographic suite proposals if that will keep messages below the
 //!   maximum.
 
-const MAJOR_VERSION:u8=0b0010_0000; // 2
-const MINOR_VERSION:u8=0b0000_0000; // 0
+const MAJOR_VERSION: u8 = 0b0010_0000; // 2
+const MINOR_VERSION: u8 = 0b0000_0000; // 0
 
 mod controller;
 pub mod model;

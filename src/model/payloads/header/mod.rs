@@ -3,6 +3,7 @@ mod flags;
 
 pub use self::exchange_type::ExchangeType;
 pub use self::flags::Flags;
+use super::next_payload::NextPayload;
 
 /// The IKE Header
 ///
@@ -47,8 +48,22 @@ pub use self::flags::Flags;
 /// +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 /// ```
 pub struct Header {
-    ike_sa_inititator_spi: IkeSaInitiatorSpi,
-    ike_sa_responder_spi: IkeSaResponderSpi,
+    /// Initiator's SPI (8 octets)
+    ///
+    /// A value chosen by the initiator to identify a unique IKE Security Association. This value
+    /// MUST NOT be zero.
+    ike_sa_inititator_spi: u64,
+
+    /// Responder's SPI (8 octets)
+    ///
+    /// A value chosen by the responder to identify a unique IKE Security Association. This value
+    /// MUST be zero in the first message of an IKE initial exchange (including repeats of that
+    /// message including a cookie).
+    ike_sa_responder_spi: u64,
+
+    /// Next Payload (1 octet)
+    ///
+    /// Indicates the type of payload that immediately follows the header.
     next_payload: NextPayload,
 
     /// Version (1 octet)
@@ -76,31 +91,5 @@ pub struct Header {
     /// Length (4 octets, unsigned integer)
     ///
     /// Length of the total message (header + payloads) in octets.
-    length: u32
+    length: u32,
 }
-
-/// Initiator's SPI (8 octets)
-///
-/// A value chosen by the initiator to identify a unique IKE Security Association. This value MUST
-/// NOT be zero.
-pub struct IkeSaInitiatorSpi {
-    ike_sa_spi: String
-}
-
-/// Responder's SPI (8 octets)
-///
-/// A value chosen by the responder to identify a unique IKE Security Association. This value MUST
-/// be zero in the first message of an IKE initial exchange (including repeats of that message
-/// including a cookie).
-pub struct IkeSaResponderSpi {
-    ike_sa_spi: String
-}
-
-/// Next Payload (1 octet)
-///
-/// Indicates the type of payload that immediately follows the header. The format and value of each
-/// payload are defined below.
-pub enum NextPayload {
-
-}
-

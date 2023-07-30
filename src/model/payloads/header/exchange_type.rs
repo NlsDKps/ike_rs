@@ -47,12 +47,12 @@ pub enum ExchangeType {
     /// [RFC9370](https://datatracker.ietf.org/doc/rfc9370/)
     IkeFollowupKe,
 
-    /// 42, 45-239 - Unassigned 	
+    /// 42, 45-239 - Unassigned
     Unassigned,
 
     /// 240-255 - Private use
     /// [RFC7296](https://datatracker.ietf.org/doc/rfc7296/)
-    PrivateUse
+    PrivateUse,
 }
 
 impl Into<u8> for ExchangeType {
@@ -71,7 +71,7 @@ impl Into<u8> for ExchangeType {
             Self::IkeIntermediate => 43,
             Self::IkeFollowupKe => 44,
             Self::PrivateUse => 255,
-            _ => 1
+            _ => 1,
         }
     }
 }
@@ -91,7 +91,7 @@ impl From<u8> for ExchangeType {
             43 => Self::IkeIntermediate,
             44 => Self::IkeFollowupKe,
             240..=255 => Self::PrivateUse,
-            _ => Self::Unassigned
+            _ => Self::Unassigned,
         }
     }
 }
@@ -122,7 +122,10 @@ mod tests {
     }
     #[test]
     fn ike_session_resume_can_be_encoded_into_valid_octet() {
-        assert_eq!(0b0010_0110, Into::<u8>::into(ExchangeType::IkeSessionResume))
+        assert_eq!(
+            0b0010_0110,
+            Into::<u8>::into(ExchangeType::IkeSessionResume)
+        )
     }
     #[test]
     fn gsa_auth_can_be_encoded_into_valid_octet() {
