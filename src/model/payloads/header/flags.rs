@@ -37,7 +37,7 @@ pub struct Flags {
 
 impl Flags {
     /// Basic constructor.
-    pub fn new(response: bool, version: bool, initiator: bool) -> Self {
+    pub const fn new(response: bool, version: bool, initiator: bool) -> Self {
         Self {
             response,
             version,
