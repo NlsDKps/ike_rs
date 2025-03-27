@@ -1,4 +1,4 @@
-/// Next Payload
+/// IKEv2 Payload Type
 ///
 /// Identifier for the payload type of the next payload in the message. If the current payload is
 /// the last in the message, then this field will be 0. This field provides a "chaining" capability
@@ -12,17 +12,17 @@
 ///
 /// The values for this enum are current as of the publication of
 /// [IKEV2IANA](http://www.iana.org/assignments/ikev2-parameters/ikev2-parameters.xhtml)
-///
-/// (Payload type values 1-32 should not be assigned in the future so that there is no overlap with
-/// the code assignments for IKEv1.)
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum NextPayload {
+pub enum IkeV2PayloadType {
     /// No Next Payload
     ///
     /// [RFC7296](https://www.iana.org/go/rfc7296)
     NoNextPayload,
 
     /// Reserved
+    ///
+    /// > **Note:** Payload type values 1-32 should not be assigned in the future so that there is
+    /// > no overlap with the code assignments for IKEv1.
     ///
     /// [RFC7296](https://www.iana.org/go/rfc7296)
     Reserved,
@@ -146,7 +146,7 @@ pub enum NextPayload {
     PrivateUse,
 }
 
-impl Into<u8> for NextPayload {
+impl Into<u8> for IkeV2PayloadType {
     fn into(self) -> u8 {
         match self {
             Self::NoNextPayload => 0,
@@ -179,7 +179,7 @@ impl Into<u8> for NextPayload {
     }
 }
 
-impl From<u8> for NextPayload {
+impl From<u8> for IkeV2PayloadType {
     fn from(value: u8) -> Self {
         match value {
             0 => Self::NoNextPayload,
@@ -217,231 +217,279 @@ mod tests {
     use super::*;
     #[test]
     fn no_next_payload_can_be_encoded_into_valid_octet() {
-        assert_eq!(0, Into::<u8>::into(NextPayload::NoNextPayload))
+        assert_eq!(0, Into::<u8>::into(IkeV2PayloadType::NoNextPayload))
     }
     #[test]
     fn reserved_can_be_encoded_into_valid_octet() {
-        assert_eq!(1, Into::<u8>::into(NextPayload::Reserved))
+        assert_eq!(1, Into::<u8>::into(IkeV2PayloadType::Reserved))
     }
     #[test]
     fn security_association_can_be_encoded_into_valid_octet() {
-        assert_eq!(33, Into::<u8>::into(NextPayload::SecurityAssociation))
+        assert_eq!(33, Into::<u8>::into(IkeV2PayloadType::SecurityAssociation))
     }
     #[test]
     fn key_exchange_can_be_encoded_into_valid_octet() {
-        assert_eq!(34, Into::<u8>::into(NextPayload::KeyExchange))
+        assert_eq!(34, Into::<u8>::into(IkeV2PayloadType::KeyExchange))
     }
     #[test]
     fn identification_initiator_can_be_encoded_into_valid_octet() {
-        assert_eq!(35, Into::<u8>::into(NextPayload::IdentificationInitiator))
+        assert_eq!(
+            35,
+            Into::<u8>::into(IkeV2PayloadType::IdentificationInitiator)
+        )
     }
     #[test]
     fn identification_responder_can_be_encoded_into_valid_octet() {
-        assert_eq!(36, Into::<u8>::into(NextPayload::IdentificationResponder))
+        assert_eq!(
+            36,
+            Into::<u8>::into(IkeV2PayloadType::IdentificationResponder)
+        )
     }
     #[test]
     fn certificate_can_be_encoded_into_valid_octet() {
-        assert_eq!(37, Into::<u8>::into(NextPayload::Certificate))
+        assert_eq!(37, Into::<u8>::into(IkeV2PayloadType::Certificate))
     }
     #[test]
     fn certificate_request_can_be_encoded_into_valid_octet() {
-        assert_eq!(38, Into::<u8>::into(NextPayload::CertificateRequest))
+        assert_eq!(38, Into::<u8>::into(IkeV2PayloadType::CertificateRequest))
     }
     #[test]
     fn authentication_can_be_encoded_into_valid_octet() {
-        assert_eq!(39, Into::<u8>::into(NextPayload::Authentication))
+        assert_eq!(39, Into::<u8>::into(IkeV2PayloadType::Authentication))
     }
     #[test]
     fn nonce_can_be_encoded_into_valid_octet() {
-        assert_eq!(40, Into::<u8>::into(NextPayload::Nonce))
+        assert_eq!(40, Into::<u8>::into(IkeV2PayloadType::Nonce))
     }
     #[test]
     fn notify_can_be_encoded_into_valid_octet() {
-        assert_eq!(41, Into::<u8>::into(NextPayload::Notify))
+        assert_eq!(41, Into::<u8>::into(IkeV2PayloadType::Notify))
     }
     #[test]
     fn delete_can_be_encoded_into_valid_octet() {
-        assert_eq!(42, Into::<u8>::into(NextPayload::Delete))
+        assert_eq!(42, Into::<u8>::into(IkeV2PayloadType::Delete))
     }
     #[test]
     fn vendor_id_can_be_encoded_into_valid_octet() {
-        assert_eq!(43, Into::<u8>::into(NextPayload::VendorId))
+        assert_eq!(43, Into::<u8>::into(IkeV2PayloadType::VendorId))
     }
     #[test]
     fn traffic_selector_initiator_can_be_encoded_into_valid_octet() {
-        assert_eq!(44, Into::<u8>::into(NextPayload::TrafficSelectorInitiator))
+        assert_eq!(
+            44,
+            Into::<u8>::into(IkeV2PayloadType::TrafficSelectorInitiator)
+        )
     }
     #[test]
     fn traffic_selector_responder_can_be_encoded_into_valid_octet() {
-        assert_eq!(45, Into::<u8>::into(NextPayload::TrafficSelectorResponder))
+        assert_eq!(
+            45,
+            Into::<u8>::into(IkeV2PayloadType::TrafficSelectorResponder)
+        )
     }
     #[test]
     fn encrypted_and_authenticated_can_be_encoded_into_valid_octet() {
-        assert_eq!(46, Into::<u8>::into(NextPayload::EncryptedAndAuthenticated))
+        assert_eq!(
+            46,
+            Into::<u8>::into(IkeV2PayloadType::EncryptedAndAuthenticated)
+        )
     }
     #[test]
     fn configuration_can_be_encoded_into_valid_octet() {
-        assert_eq!(47, Into::<u8>::into(NextPayload::Configuration))
+        assert_eq!(47, Into::<u8>::into(IkeV2PayloadType::Configuration))
     }
     #[test]
     fn extensible_authentication_can_be_encoded_into_valid_octet() {
-        assert_eq!(48, Into::<u8>::into(NextPayload::ExtensibleAuthentication))
+        assert_eq!(
+            48,
+            Into::<u8>::into(IkeV2PayloadType::ExtensibleAuthentication)
+        )
     }
     #[test]
     fn generic_secure_password_method_can_be_encoded_into_valid_octet() {
         assert_eq!(
             49,
-            Into::<u8>::into(NextPayload::GenericSecurePasswordMethod)
+            Into::<u8>::into(IkeV2PayloadType::GenericSecurePasswordMethod)
         )
     }
     #[test]
     fn group_identification_can_be_encoded_into_valid_octet() {
-        assert_eq!(50, Into::<u8>::into(NextPayload::GroupIdentification))
+        assert_eq!(50, Into::<u8>::into(IkeV2PayloadType::GroupIdentification))
     }
     #[test]
     fn group_security_association_can_be_encoded_into_valid_octet() {
-        assert_eq!(51, Into::<u8>::into(NextPayload::GroupSecurityAssociation))
+        assert_eq!(
+            51,
+            Into::<u8>::into(IkeV2PayloadType::GroupSecurityAssociation)
+        )
     }
     #[test]
     fn key_download_can_be_encoded_into_valid_octet() {
-        assert_eq!(52, Into::<u8>::into(NextPayload::KeyDownload))
+        assert_eq!(52, Into::<u8>::into(IkeV2PayloadType::KeyDownload))
     }
     #[test]
     fn encrypted_and_authenticated_fragment_can_be_encoded_into_valid_octet() {
         assert_eq!(
             53,
-            Into::<u8>::into(NextPayload::EncryptedAndAuthenticatedFragment)
+            Into::<u8>::into(IkeV2PayloadType::EncryptedAndAuthenticatedFragment)
         )
     }
     #[test]
     fn puzzle_solution_can_be_encoded_into_valid_octet() {
-        assert_eq!(54, Into::<u8>::into(NextPayload::PuzzleSolution))
+        assert_eq!(54, Into::<u8>::into(IkeV2PayloadType::PuzzleSolution))
     }
     #[test]
     fn unassigned_can_be_encoded_into_valid_octet() {
-        assert_eq!(55, Into::<u8>::into(NextPayload::Unassigned))
+        assert_eq!(55, Into::<u8>::into(IkeV2PayloadType::Unassigned))
     }
     #[test]
     fn private_use_can_be_encoded_into_valid_octet() {
-        assert_eq!(128, Into::<u8>::into(NextPayload::PrivateUse))
+        assert_eq!(128, Into::<u8>::into(IkeV2PayloadType::PrivateUse))
     }
     #[test]
     fn no_next_payload_can_be_decoded_from_octet() {
-        assert_eq!(NextPayload::NoNextPayload, NextPayload::from(0))
+        assert_eq!(IkeV2PayloadType::NoNextPayload, IkeV2PayloadType::from(0))
     }
     #[test]
     fn reserved_can_be_decoded_from_octet() {
         for i in 1..=32 {
-            assert_eq!(NextPayload::Reserved, NextPayload::from(i))
+            assert_eq!(IkeV2PayloadType::Reserved, IkeV2PayloadType::from(i))
         }
     }
     #[test]
     fn security_association_can_be_decoded_from_octet() {
-        assert_eq!(NextPayload::from(33), NextPayload::SecurityAssociation)
+        assert_eq!(
+            IkeV2PayloadType::from(33),
+            IkeV2PayloadType::SecurityAssociation
+        )
     }
     #[test]
     fn key_exchange_can_be_decoded_from_octet() {
-        assert_eq!(NextPayload::from(34), NextPayload::KeyExchange)
+        assert_eq!(IkeV2PayloadType::from(34), IkeV2PayloadType::KeyExchange)
     }
     #[test]
     fn identification_initiator_can_be_decoded_from_octet() {
-        assert_eq!(NextPayload::from(35), NextPayload::IdentificationInitiator)
+        assert_eq!(
+            IkeV2PayloadType::from(35),
+            IkeV2PayloadType::IdentificationInitiator
+        )
     }
     #[test]
     fn identification_responder_can_be_decoded_from_octet() {
-        assert_eq!(NextPayload::from(36), NextPayload::IdentificationResponder)
+        assert_eq!(
+            IkeV2PayloadType::from(36),
+            IkeV2PayloadType::IdentificationResponder
+        )
     }
     #[test]
     fn certificate_can_be_decoded_from_octet() {
-        assert_eq!(NextPayload::from(37), NextPayload::Certificate)
+        assert_eq!(IkeV2PayloadType::from(37), IkeV2PayloadType::Certificate)
     }
     #[test]
     fn certificate_request_can_be_decoded_from_octet() {
-        assert_eq!(NextPayload::from(38), NextPayload::CertificateRequest)
+        assert_eq!(
+            IkeV2PayloadType::from(38),
+            IkeV2PayloadType::CertificateRequest
+        )
     }
     #[test]
     fn authentication_can_be_decoded_from_octet() {
-        assert_eq!(NextPayload::from(39), NextPayload::Authentication)
+        assert_eq!(IkeV2PayloadType::from(39), IkeV2PayloadType::Authentication)
     }
     #[test]
     fn nonce_can_be_decoded_from_octet() {
-        assert_eq!(NextPayload::from(40), NextPayload::Nonce)
+        assert_eq!(IkeV2PayloadType::from(40), IkeV2PayloadType::Nonce)
     }
     #[test]
     fn notify_can_be_decoded_from_octet() {
-        assert_eq!(NextPayload::from(41), NextPayload::Notify)
+        assert_eq!(IkeV2PayloadType::from(41), IkeV2PayloadType::Notify)
     }
     #[test]
     fn delete_can_be_decoded_from_octet() {
-        assert_eq!(NextPayload::from(42), NextPayload::Delete)
+        assert_eq!(IkeV2PayloadType::from(42), IkeV2PayloadType::Delete)
     }
     #[test]
     fn vendor_id_can_be_decoded_from_octet() {
-        assert_eq!(NextPayload::from(43), NextPayload::VendorId)
+        assert_eq!(IkeV2PayloadType::from(43), IkeV2PayloadType::VendorId)
     }
     #[test]
     fn traffic_selector_initiator_can_be_decoded_from_octet() {
-        assert_eq!(NextPayload::from(44), NextPayload::TrafficSelectorInitiator)
+        assert_eq!(
+            IkeV2PayloadType::from(44),
+            IkeV2PayloadType::TrafficSelectorInitiator
+        )
     }
     #[test]
     fn traffic_selector_responder_can_be_decoded_from_octet() {
-        assert_eq!(NextPayload::from(45), NextPayload::TrafficSelectorResponder)
+        assert_eq!(
+            IkeV2PayloadType::from(45),
+            IkeV2PayloadType::TrafficSelectorResponder
+        )
     }
     #[test]
     fn encrypted_and_authenticated_can_be_decoded_from_octet() {
         assert_eq!(
-            NextPayload::from(46),
-            NextPayload::EncryptedAndAuthenticated
+            IkeV2PayloadType::from(46),
+            IkeV2PayloadType::EncryptedAndAuthenticated
         )
     }
     #[test]
     fn configuration_can_be_decoded_from_octet() {
-        assert_eq!(NextPayload::from(47), NextPayload::Configuration)
+        assert_eq!(IkeV2PayloadType::from(47), IkeV2PayloadType::Configuration)
     }
     #[test]
     fn extensible_authentication_can_be_decoded_from_octet() {
-        assert_eq!(NextPayload::from(48), NextPayload::ExtensibleAuthentication)
+        assert_eq!(
+            IkeV2PayloadType::from(48),
+            IkeV2PayloadType::ExtensibleAuthentication
+        )
     }
     #[test]
     fn generic_secure_password_method_can_be_decoded_from_octet() {
         assert_eq!(
-            NextPayload::from(49),
-            NextPayload::GenericSecurePasswordMethod
+            IkeV2PayloadType::from(49),
+            IkeV2PayloadType::GenericSecurePasswordMethod
         )
     }
     #[test]
     fn group_identification_can_be_decoded_from_octet() {
-        assert_eq!(NextPayload::from(50), NextPayload::GroupIdentification)
+        assert_eq!(
+            IkeV2PayloadType::from(50),
+            IkeV2PayloadType::GroupIdentification
+        )
     }
     #[test]
     fn group_security_association_can_be_decoded_from_octet() {
-        assert_eq!(NextPayload::from(51), NextPayload::GroupSecurityAssociation)
+        assert_eq!(
+            IkeV2PayloadType::from(51),
+            IkeV2PayloadType::GroupSecurityAssociation
+        )
     }
     #[test]
     fn key_download_can_be_decoded_from_octet() {
-        assert_eq!(NextPayload::from(52), NextPayload::KeyDownload)
+        assert_eq!(IkeV2PayloadType::from(52), IkeV2PayloadType::KeyDownload)
     }
     #[test]
     fn encrypted_and_authenticated_fragment_can_be_decoded_from_octet() {
         assert_eq!(
-            NextPayload::from(53),
-            NextPayload::EncryptedAndAuthenticatedFragment
+            IkeV2PayloadType::from(53),
+            IkeV2PayloadType::EncryptedAndAuthenticatedFragment
         )
     }
     #[test]
     fn puzzle_solution_can_be_decoded_from_octet() {
-        assert_eq!(NextPayload::from(54), NextPayload::PuzzleSolution)
+        assert_eq!(IkeV2PayloadType::from(54), IkeV2PayloadType::PuzzleSolution)
     }
     #[test]
     fn unassigned_can_be_decoded_from_octet() {
         for i in 55..=127 {
-            assert_eq!(NextPayload::from(i), NextPayload::Unassigned)
+            assert_eq!(IkeV2PayloadType::from(i), IkeV2PayloadType::Unassigned)
         }
     }
     #[test]
     fn private_use_can_be_decoded_from_octet() {
         for i in 128..=255 {
-            assert_eq!(NextPayload::from(i), NextPayload::PrivateUse)
+            assert_eq!(IkeV2PayloadType::from(i), IkeV2PayloadType::PrivateUse)
         }
     }
 }

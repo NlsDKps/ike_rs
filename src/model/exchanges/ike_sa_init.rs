@@ -7,6 +7,7 @@
 use crate::model::payloads::{CertReq, Header, KeyExchange, Nonce, SecurityAssociation};
 
 pub struct IkeSaInitReq {
+    /// IKE Header for this message.
     hdr: Header,
     sa_i1: SecurityAssociation,
     ke_i: KeyExchange,

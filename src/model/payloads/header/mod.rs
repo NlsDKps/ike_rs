@@ -3,7 +3,7 @@ mod flags;
 
 pub use self::exchange_type::ExchangeType;
 pub use self::flags::Flags;
-use super::next_payload::NextPayload;
+use crate::model::payloads::ikev2_iana::IkeV2PayloadType;
 
 /// The IKE Header
 ///
@@ -64,7 +64,7 @@ pub struct Header {
     /// Next Payload (1 octet)
     ///
     /// Indicates the type of payload that immediately follows the header.
-    next_payload: NextPayload,
+    next_payload: IkeV2PayloadType,
 
     /// Version (1 octet)
     ///
@@ -95,9 +95,26 @@ pub struct Header {
 }
 
 impl Header {
-    pub fn new(ike_sa_initiator_spi: u64, ike_sa_responder_spi: u64, next_payload: NextPayload, exchange_type: ExchangeType, flags: Flags, message_id: u32, length: u32) -> Self {
+    pub fn new(
+        ike_sa_initiator_spi: u64,
+        ike_sa_responder_spi: u64,
+        next_payload: IkeV2PayloadType,
+        exchange_type: ExchangeType,
+        flags: Flags,
+        message_id: u32,
+        length: u32,
+    ) -> Self {
         let version = crate::MAJOR_VERSION | crate::MINOR_VERSION;
-        Self { ike_sa_initiator_spi, ike_sa_responder_spi, version, next_payload, exchange_type, flags, message_id, length }
+        Self {
+            ike_sa_initiator_spi,
+            ike_sa_responder_spi,
+            version,
+            next_payload,
+            exchange_type,
+            flags,
+            message_id,
+            length,
+        }
     }
 
     /// Encode value into `Vec<u8>` with capacity of 4 octets.
@@ -159,7 +176,7 @@ impl Header {
 
 impl Into<Vec<u8>> for Header {
     fn into(self) -> Vec<u8> {
-        let mut ret_val = vec!();
+        let mut ret_val = vec![];
         ret_val.append(&mut self.encode_init_spi());
         ret_val.append(&mut self.encode_resp_spi());
         ret_val.push(self.next_payload.into());
@@ -178,7 +195,7 @@ mod tests {
 
     const IKE_SA_INITIATOR_SPI: u64 = 1;
     const IKE_SA_RESPONDER_SPI: u64 = 0;
-    const NEXT_PAYLOAD: NextPayload = NextPayload::SecurityAssociation;
+    const NEXT_PAYLOAD: IkeV2PayloadType = IkeV2PayloadType::SecurityAssociation;
     const VERSION: u8 = 0b0010_0000;
     const EXCHANGE_TYPE: ExchangeType = ExchangeType::IkeSaInit;
     const MESSAGE_ID: u32 = 0;
@@ -188,9 +205,7 @@ mod tests {
     #[test]
     fn correctly_encodes_u32() {
         let spi = 0b0000_0001_0010_0011_0100_0101_0110_0111;
-        let expected = vec![
-                0b0000_0001, 0b0010_0011, 0b0100_0101, 0b0110_0111,
-        ];
+        let expected = vec![0b0000_0001, 0b0010_0011, 0b0100_0101, 0b0110_0111];
         assert_eq!(Header::encode_u32(spi), expected)
     }
 
@@ -198,28 +213,62 @@ mod tests {
     fn correctly_encodes_u64() {
         let spi = 0b0000_0001_0010_0011_0100_0101_0110_0111_1000_1001_1010_1011_1100_1101_1110_1111;
         let expected = vec![
-                0b0000_0001, 0b0010_0011, 0b0100_0101, 0b0110_0111,
-                0b1000_1001, 0b1010_1011, 0b1100_1101, 0b1110_1111
+            0b0000_0001,
+            0b0010_0011,
+            0b0100_0101,
+            0b0110_0111,
+            0b1000_1001,
+            0b1010_1011,
+            0b1100_1101,
+            0b1110_1111,
         ];
         assert_eq!(Header::encode_u64(spi), expected)
     }
 
     #[test]
     fn correctly_encodes_init_spi() {
-        let header = Header::new(IKE_SA_INITIATOR_SPI, IKE_SA_RESPONDER_SPI, NEXT_PAYLOAD, EXCHANGE_TYPE, FLAGS, MESSAGE_ID, LENGTH);
+        let header = Header::new(
+            IKE_SA_INITIATOR_SPI,
+            IKE_SA_RESPONDER_SPI,
+            NEXT_PAYLOAD,
+            EXCHANGE_TYPE,
+            FLAGS,
+            MESSAGE_ID,
+            LENGTH,
+        );
         let expected = vec![
-                0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000,
-                0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0001
+            0b0000_0000,
+            0b0000_0000,
+            0b0000_0000,
+            0b0000_0000,
+            0b0000_0000,
+            0b0000_0000,
+            0b0000_0000,
+            0b0000_0001,
         ];
         assert_eq!(header.encode_init_spi(), expected)
     }
-    
+
     #[test]
     fn correctly_encodes_resp_spi() {
-        let header = Header::new(IKE_SA_INITIATOR_SPI, IKE_SA_RESPONDER_SPI, NEXT_PAYLOAD, EXCHANGE_TYPE, FLAGS, MESSAGE_ID, LENGTH);
+        let header = Header::new(
+            IKE_SA_INITIATOR_SPI,
+            IKE_SA_RESPONDER_SPI,
+            NEXT_PAYLOAD,
+            EXCHANGE_TYPE,
+            FLAGS,
+            MESSAGE_ID,
+            LENGTH,
+        );
         let expected = vec![
-                0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000,
-                0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000
+            0b0000_0000,
+            0b0000_0000,
+            0b0000_0000,
+            0b0000_0000,
+            0b0000_0000,
+            0b0000_0000,
+            0b0000_0000,
+            0b0000_0000,
         ];
         assert_eq!(header.encode_resp_spi(), expected)
     }
@@ -227,40 +276,80 @@ mod tests {
     #[test]
     fn correctly_encodes_message_id() {
         let message_id = 0b0000_0001_0010_0011_0100_0101_0110_0111;
-        let header = Header::new(IKE_SA_INITIATOR_SPI, IKE_SA_RESPONDER_SPI, NEXT_PAYLOAD, EXCHANGE_TYPE, FLAGS, message_id, LENGTH);
-        let expected = vec![
-                0b0000_0001, 0b0010_0011, 0b0100_0101, 0b0110_0111,
-        ];
+        let header = Header::new(
+            IKE_SA_INITIATOR_SPI,
+            IKE_SA_RESPONDER_SPI,
+            NEXT_PAYLOAD,
+            EXCHANGE_TYPE,
+            FLAGS,
+            message_id,
+            LENGTH,
+        );
+        let expected = vec![0b0000_0001, 0b0010_0011, 0b0100_0101, 0b0110_0111];
         assert_eq!(header.encode_message_id(), expected)
     }
 
     #[test]
     fn correctly_encodes_length() {
         let length = 0b0000_0001_0010_0011_0100_0101_0110_0111;
-        let header = Header::new(IKE_SA_INITIATOR_SPI, IKE_SA_RESPONDER_SPI, NEXT_PAYLOAD, EXCHANGE_TYPE, FLAGS, MESSAGE_ID, length);
-        let expected = vec![
-                0b0000_0001, 0b0010_0011, 0b0100_0101, 0b0110_0111,
-        ];
+        let header = Header::new(
+            IKE_SA_INITIATOR_SPI,
+            IKE_SA_RESPONDER_SPI,
+            NEXT_PAYLOAD,
+            EXCHANGE_TYPE,
+            FLAGS,
+            MESSAGE_ID,
+            length,
+        );
+        let expected = vec![0b0000_0001, 0b0010_0011, 0b0100_0101, 0b0110_0111];
         assert_eq!(header.encode_length(), expected)
     }
-    
+
     mod ike_sa_init_udp500 {
         use super::*;
 
         #[test]
         fn encodes_correct_on_initial_exchange() {
-            let header = Header::new(IKE_SA_INITIATOR_SPI, IKE_SA_RESPONDER_SPI, NEXT_PAYLOAD, EXCHANGE_TYPE, FLAGS, MESSAGE_ID, LENGTH);
+            let header = Header::new(
+                IKE_SA_INITIATOR_SPI,
+                IKE_SA_RESPONDER_SPI,
+                NEXT_PAYLOAD,
+                EXCHANGE_TYPE,
+                FLAGS,
+                MESSAGE_ID,
+                LENGTH,
+            );
             let expected: Vec<u8> = vec![
-                0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000,
-                0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0001,
-                0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000,
-                0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000,
-                0b0010_0001, 0b0010_0000, 0b0010_0010, 0b0000_1000,
-                0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000,
-                0b0000_0000, 0b0000_0000, 0b0000_0000, 0b0000_0000
+                0b0000_0000,
+                0b0000_0000,
+                0b0000_0000,
+                0b0000_0000,
+                0b0000_0000,
+                0b0000_0000,
+                0b0000_0000,
+                0b0000_0001,
+                0b0000_0000,
+                0b0000_0000,
+                0b0000_0000,
+                0b0000_0000,
+                0b0000_0000,
+                0b0000_0000,
+                0b0000_0000,
+                0b0000_0000,
+                0b0010_0001,
+                0b0010_0000,
+                0b0010_0010,
+                0b0000_1000,
+                0b0000_0000,
+                0b0000_0000,
+                0b0000_0000,
+                0b0000_0000,
+                0b0000_0000,
+                0b0000_0000,
+                0b0000_0000,
+                0b0000_0000,
             ];
             assert_eq!(<Header as Into<Vec<u8>>>::into(header), expected)
         }
-
     }
 }
