@@ -3,7 +3,7 @@ mod proposal;
 use crate::model::payloads::ikev2_iana::IkeV2PayloadType;
 use proposal::Proposal;
 
-const RESERVED: u8 = 0b0000_0000;
+use super::generic_payload_header::GenericPayloadHeader;
 
 /// Security Association Payload
 ///
@@ -104,6 +104,8 @@ const RESERVED: u8 = 0b0000_0000;
 /// IKEv1, a single Transform carried multiple algorithms for a protocol with one carried in the
 /// Transform and the others carried in the Attributes.
 ///
+///
+///
 /// ```text
 ///                      1                   2                   3
 ///  0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
@@ -144,27 +146,21 @@ impl SecurityAssociation {
     pub fn add_proposal(&mut self, proposal: Proposal) -> () {
         self.proposals.push(proposal);
     }
-
-    // Payload Length (2 octets, unsigned integer) - Length of this proposal, including all
-    // transforms and attributes that follow.
-    fn encode_payload_length(payload: &mut Vec<u8>) {
-        let len: u16 = payload.len() as u16;
-        payload[2] = (len >> 8) as u8;
-        payload[3] = (len >> 0) as u8;
-    }
 }
 
 impl Into<Vec<u8>> for SecurityAssociation {
     fn into(self) -> Vec<u8> {
-        let mut ret_val = vec![];
-        ret_val.push(self.next_payload.into());
-        ret_val.push(RESERVED);
-        ret_val.push(0b0000_0000);
-        ret_val.push(0b0000_0000);
-        for proposal in self.proposals {
-            ret_val.append(&mut proposal.into())
+        let mut payload = vec![];
+        for elem in self.proposals {
+            payload.append(&mut elem.into());
+            println!("payload added - resulting payload len: {}", payload.len());
         }
-        SecurityAssociation::encode_payload_length(&mut ret_val);
+        let mut generic_payload_header = GenericPayloadHeader::new(self.next_payload);
+        generic_payload_header.set_payload_length(payload.len());
+
+        let mut ret_val = vec![];
+        ret_val.append(&mut generic_payload_header.into());
+        ret_val.append(&mut payload.into());
         ret_val
     }
 }

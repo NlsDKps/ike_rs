@@ -40,10 +40,10 @@ pub struct GenericPayloadHeader {
 
 impl GenericPayloadHeader {
     /// Constructor
-    pub fn new(next_payload: IkeV2PayloadType, critical: bool) -> Self {
+    pub fn new(next_payload: IkeV2PayloadType) -> Self {
         Self {
             next_payload,
-            critical,
+            critical: false,
             payload_length: 0,
         }
     }
@@ -52,8 +52,8 @@ impl GenericPayloadHeader {
     pub fn get_size(&self) -> u16 {
         4
     }
-    pub fn set_payload_length(&mut self, payload_length: u16) -> () {
-        self.payload_length = payload_length
+    pub fn set_payload_length(&mut self, payload_length: usize) -> () {
+        self.payload_length = payload_length as u16
     }
 }
 
@@ -76,8 +76,9 @@ impl Into<Vec<u8>> for GenericPayloadHeader {
         ret_val.push(second_octet);
         ret_val.push(0b0000_0000);
         ret_val.push(0b0000_0000);
-        ret_val[2] = (self.payload_length >> 8) as u8;
-        ret_val[3] = (self.payload_length >> 0) as u8;
+        let payload_length = self.payload_length + self.get_size();
+        ret_val[2] = (payload_length >> 8) as u8;
+        ret_val[3] = (payload_length >> 0) as u8;
         ret_val
     }
 }
@@ -88,16 +89,8 @@ mod tests {
 
     #[test]
     fn correctly_encodes_non_critical_next_payload_sa_42_length() {
-        let expected = vec![0b0010_0001, 0b0000_0000, 0b0000_0000, 0b0010_1010];
-        let mut gh = GenericPayloadHeader::new(IkeV2PayloadType::SecurityAssociation, false);
-        gh.set_payload_length(42);
-        assert_eq!(expected, Into::<Vec<u8>>::into(gh))
-    }
-
-    #[test]
-    fn correctly_encodes_critical_next_payload_sa_42_length() {
-        let expected = vec![0b0010_0001, 0b1000_0000, 0b0000_0000, 0b0010_1010];
-        let mut gh = GenericPayloadHeader::new(IkeV2PayloadType::SecurityAssociation, true);
+        let expected = vec![0b0010_0001, 0b0000_0000, 0b0000_0000, 0b0010_1110];
+        let mut gh = GenericPayloadHeader::new(IkeV2PayloadType::SecurityAssociation);
         gh.set_payload_length(42);
         assert_eq!(expected, Into::<Vec<u8>>::into(gh))
     }
